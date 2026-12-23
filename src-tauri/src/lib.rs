@@ -64,6 +64,36 @@ async fn chat_with_model(app: AppHandle, model: String, messages: Vec<WireMessag
     data.message.map(|m| m.content).ok_or_else(|| "No assistant reply".into())
 }
 #[tauri::command]
+async fn nvidia_request(app: AppHandle, api_key: String, payload: serde_json::Value) -> Result<serde_json::Value, String> {
+    if !api_key.starts_with("nvapi-") || api_key.len() < 16 || api_key.len() > 256 || !api_key.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_') {
+        return Err("Invalid NVIDIA API key".into());
+    }
+    let base = "https://integrate.api.nvidia.com/v1";
+    let http = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none())
+        .timeout(std::time::Duration::from_secs(260)).build().map_err(|_| "Cannot initialize NVIDIA connection")?;
+    let request = match payload.get("action").and_then(|v| v.as_str()) {
+        Some("models") => http.get(format!("{base}/models")),
+        Some("chat") => {
+            let model = payload.get("model").and_then(|v| v.as_str()).ok_or("Missing model")?;
+            let messages = payload.get("messages").and_then(|v| v.as_array()).ok_or("Missing messages")?;
+            if model.is_empty() || model.len() > 160 || messages.is_empty() || messages.len() > 200 { return Err("Invalid chat request".into()); }
+            http.post(format!("{base}/chat/completions")).json(&serde_json::json!({"model":model,"messages":messages,"temperature":payload.get("temperature").and_then(|v|v.as_f64()).unwrap_or(0.7).clamp(0.0,1.0),"max_tokens":4096,"stream":false}))
+        },
+        _ => return Err("Invalid NVIDIA action".into()),
+    }.bearer_auth(api_key);
+    let control = app.state::<ChatControl>();
+    let res = tokio::select! {
+        result = request.send() => result.map_err(|_| "NVIDIA connection failed")?,
+        _ = control.cancel.notified() => return Err("Request cancelled".into()),
+    };
+    if !res.status().is_success() { return Err(format!("NVIDIA HTTP {}", res.status())); }
+    let data = tokio::select! {
+        result = res.json::<serde_json::Value>() => result.map_err(|_| "Invalid NVIDIA response")?,
+        _ = control.cancel.notified() => return Err("Request cancelled".into()),
+    };
+    Ok(data)
+}
+#[tauri::command]
 async fn delete_model(name: String) -> Result<(), String> {
     if name.trim().is_empty() { return Err("Missing model name".into()); }
     client()?.delete(format!("{BASE}/api/delete"))
@@ -113,7 +143,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(DownloadControl::default())
         .manage(ChatControl::default())
-        .invoke_handler(tauri::generate_handler![check_engine, list_models, chat_with_model, delete_model, pull_model, cancel_pull, cancel_chat])
+        .invoke_handler(tauri::generate_handler![check_engine, list_models, chat_with_model, delete_model, pull_model, cancel_pull, cancel_chat, nvidia_request])
         .run(tauri::generate_context!())
         .expect("error running HASSA desktop application");
 }

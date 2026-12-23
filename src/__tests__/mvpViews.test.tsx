@@ -29,12 +29,17 @@ describe('Figma Dark MVP functional view states',()=>{
   expect(renderToStaticMarkup(<HistoryPanel {...props} filter="شيء مختلف"/>)).toContain('ما لقينا محادثات مطابقة');
  });
  it('renders privacy and intelligence settings with accessible controls',()=>{
-  const props={prefs:defaults,models,engineVersion:'test',onLanguage:noop,onPrefs:noop,onSection:noop,onKeyboard:noop,onClear:noop,onExport:noop};
+  const props={provider:'local' as const,desktop:true,apiKey:'',onKey:noop,onProvider:noop,onConnect:noop,connecting:false,connected:true,connectionError:null,busy:false,activeModel:'qwen3:4b',onModel:noop,prefs:defaults,models,engineVersion:'test',onLanguage:noop,onPrefs:noop,onSection:noop,onKeyboard:noop,onClear:noop,onExport:noop};
   const privacy=renderToStaticMarkup(<SettingsPanel {...props} section="privacy"/>);
   const style=renderToStaticMarkup(<SettingsPanel {...props} section="intelligence"/>);
   expect(privacy).toContain('تصدير البيانات');
   expect(privacy).toContain('مسح سجل المحادثات');
   expect(style).toContain('type="range"');
   expect(style).toContain('طريقة الرد');
+  const cloud=renderToStaticMarkup(<SettingsPanel {...props} provider="nvidia" desktop={false} section="intelligence" />);
+  expect(cloud).toContain('NVIDIA API Key');
+  expect(cloud).toContain('type="password"');
+  expect(cloud).not.toContain('Ollama · Local');
+
  });
 });

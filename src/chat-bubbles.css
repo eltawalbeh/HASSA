@@ -102,3 +102,42 @@
   .messages > .message-bubble.user { max-width: min(506px, 100%); }
   .messages > .message-bubble.assistant { width: min(777px, 100%); }
 }
+
+
+.cloud-settings{display:grid;gap:12px;padding:20px;border:1px solid #435259;border-radius:14px;background:#26363b;min-width:0}
+.cloud-settings p{margin:0;font-size:13px;line-height:1.65;color:#c3cfd0;overflow-wrap:anywhere}
+.cloud-field{display:grid;gap:8px;min-width:0;font-size:14px;color:#e4eeee}
+.cloud-field input,.cloud-field select{width:100%;min-width:0;max-width:100%;border:1px solid #52656c;border-radius:9px;padding:12px;background:#1c292e;color:#f4f8f8;font:inherit}
+.cloud-controls{display:flex;flex-wrap:wrap;gap:8px}
+.cloud-mode .model-select-wrap{max-width:min(350px,40vw)}
+.cloud-mode .model-select-wrap select{max-width:100%;text-overflow:ellipsis}
+.hassa-web{min-width:0}
+.hassa-web .app-shell{min-width:0;height:100dvh;min-height:0}
+.web-menu,.web-sidebar-overlay{display:none}
+.hassa-web .setting-action,.hassa-web .setting-action select{min-width:0;max-width:100%}
+.hassa-web .setting-copy{min-width:0;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .hassa-web .web-menu{display:grid;flex-shrink:0}
+ .hassa-web .sidebar{position:fixed;inset-block:0;inset-inline-start:0;z-index:45;width:min(312px,85vw);min-width:0;visibility:hidden;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 28px #0008}
+ .hassa-web .app-shell[dir=rtl] .sidebar{transform:translateX(100%)}
+ .hassa-web .app-shell .sidebar.web-sidebar-open{visibility:visible;transform:none}
+ .hassa-web .web-sidebar-overlay{display:block;position:fixed;inset:0;background:#0008;z-index:44;border:0}
+ .hassa-web .topbar{min-height:76px;padding:10px 12px;gap:6px;flex-wrap:wrap}
+ .hassa-web .page-heading{flex:1;gap:5px}
+ .hassa-web .topbar-tools{max-width:100%;gap:6px}
+ .hassa-web .model-select-wrap{max-width:42vw;min-width:0}
+ .hassa-web .model-select-wrap select{min-width:0;width:100%}
+ .hassa-web .status-pill{font-size:10px;padding:7px}
+ .hassa-web .content-page{padding:18px 12px}
+ .hassa-web .setting-row{flex-wrap:wrap;gap:12px;padding:14px}
+ .hassa-web .setting-action{width:100%}
+ .hassa-web .settings-tabs{flex-wrap:wrap}
+ .hassa-web .chat-page{overflow:auto}
+ .hassa-web .state-panel{margin:16px;padding:20px;max-width:calc(100% - 32px)}
+ .hassa-web .messages{padding:16px 10px;min-height:120px}
+ .hassa-web .composer-zone{padding:12px}
+ .hassa-web .welcome{padding:20px 12px}
+ .hassa-web .welcome h2{font-size:23px}
+ .hassa-web .suggestions{margin-top:16px;gap:8px}
+ .hassa-web .suggestion{min-width:0;width:100%}
+}

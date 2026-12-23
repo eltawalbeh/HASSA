@@ -11,7 +11,7 @@ export function parsePreferences(json: string | null): AppPreferences {
     const v: unknown = JSON.parse(json);
     if (!v || typeof v !== 'object') return { ...defaults };
     const obj = v as Partial<AppPreferences>;
-    return { language: obj.language === 'en' ? 'en' : 'ar', defaultModel: typeof obj.defaultModel === 'string' ? obj.defaultModel : '', conversations: sanitizeConversations(obj.conversations), replyStyle: obj.replyStyle === 'formal' || obj.replyStyle === 'concise' ? obj.replyStyle : 'natural', detailLevel: obj.detailLevel === 'brief' || obj.detailLevel === 'detailed' ? obj.detailLevel : 'balanced', creativity: typeof obj.creativity === 'number' && Number.isFinite(obj.creativity) ? Math.min(100,Math.max(0,obj.creativity)) : 50 };
+    return { language: obj.language === 'en' ? 'en' : 'ar', defaultModel: typeof obj.defaultModel === 'string' ? obj.defaultModel : '', cloudModel: typeof obj.cloudModel === 'string' ? obj.cloudModel : '', conversations: sanitizeConversations(obj.conversations), replyStyle: obj.replyStyle === 'formal' || obj.replyStyle === 'concise' ? obj.replyStyle : 'natural', detailLevel: obj.detailLevel === 'brief' || obj.detailLevel === 'detailed' ? obj.detailLevel : 'balanced', creativity: typeof obj.creativity === 'number' && Number.isFinite(obj.creativity) ? Math.min(100,Math.max(0,obj.creativity)) : 50 };
   } catch { return { ...defaults }; }
 }
 export function readPreferences(): AppPreferences {
